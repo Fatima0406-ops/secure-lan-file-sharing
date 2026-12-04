@@ -8,3 +8,4 @@ bcrypt
 cryptography
 python-dotenv
 python-multipart
+opentelemetry-api<1.46
