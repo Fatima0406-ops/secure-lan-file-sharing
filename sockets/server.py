@@ -19,3 +19,9 @@ while True:
         verdict = 'LOCAL' if cip in own_ips else 'REMOTE'
         print('Client', cip + ':' + str(cport), 'sent', repr(data), '->', verdict)
         conn.sendall(verdict.encode())
+        conn.settimeout(120)
+        try:
+            conn.recv(1024)
+        except socket.timeout:
+            pass
+        print('Client', cip + ':' + str(cport), 'disconnected')
