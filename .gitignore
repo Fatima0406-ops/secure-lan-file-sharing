@@ -227,3 +227,6 @@ cookies.txt
 
 cookies.txt
 login.json
+
+node_modules/
+dist/
