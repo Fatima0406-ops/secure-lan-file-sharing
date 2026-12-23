@@ -1,5 +1,5 @@
 import os, uuid
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, HTTPException , Form, Request, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -22,10 +22,15 @@ def own_file(db, user, file_id):
     return rec
 
 def file_out(r):
-    return {'id': r.id, 'name': r.original_name, 'size': r.size_bytes, 'type': r.content_type, 'uploaded_at': r.created_at}
+    return {'id': r.id, 'name': r.original_name, 'description': r.description,
+            'category': r.category, 'size': r.size_bytes,
+            'type': r.content_type, 'uploaded_at': r.created_at}
+
 
 @router.post('')
-def upload(request: Request, file: UploadFile, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def upload(request: Request, file: UploadFile,  title: str = Form(''),description: str = Form(''), category: str = Form(''),user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if len(title) > 255 or len(description) > 500 or len(category) > 50:
+        raise HTTPException(400, 'Field too long')
     data = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(400, 'File too large')
@@ -33,9 +38,12 @@ def upload(request: Request, file: UploadFile, user: User = Depends(get_current_
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     with open(os.path.join(UPLOAD_DIR, stored), 'wb') as f:
         f.write(data)
-    rec = StoredFile(owner_id=user.id, original_name=os.path.basename(file.filename or 'file'),
-                     stored_name=stored, size_bytes=len(data),
-                     content_type=file.content_type or 'application/octet-stream')
+    rec = StoredFile(owner_id=user.id,
+                original_name=os.path.basename(title.strip() or file.filename or 'file'),
+                description=description.strip() or None,
+                category=category.strip() or None,
+                stored_name=stored, size_bytes=len(data),
+                content_type=file.content_type or 'application/octet-stream')
     db.add(rec)
     db.flush()
     log_event(db, user, rec.id, rec.original_name, 'upload', request)
