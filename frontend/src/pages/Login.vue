@@ -22,8 +22,8 @@ async function submit() {
 
 <template>
   <h2>Login</h2>
-  <input v-model='email' placeholder='Email'>
-  <input v-model='password' type='password' placeholder='Password'>
-  <button @click='submit'>Log in</button>
+  <input v-model="email" placeholder="Email">
+  <input v-model="password" type="password" placeholder="Password">
+  <button @click="submit">Log in</button>
   <p>{{ message }}</p>
 </template>
