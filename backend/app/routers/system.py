@@ -12,7 +12,12 @@ def health():
 
 @router.get('/whoami')
 def whoami(request: Request):
-    client_ip = request.client.host                          # request kis IP se aayi
-    local = client_ip in {'127.0.0.1', '::1', SERVER_IP}     # same PC?
-    return ok({'client_ip': client_ip, 'server_ip': SERVER_IP,
+    client_ip = request.client.host
+    real = request.headers.get('x-real-ip')
+    fwd = request.headers.get('x-forwarded-for')
+    print('whoami: client.host=', client_ip, 'X-Real-IP=', real,
+          'X-Forwarded-For=', fwd, flush=True)
+    local = client_ip in {'127.0.0.1', '::1', SERVER_IP}
+    return ok({'client_ip': client_ip, 'x_real_ip': real,
+               'x_forwarded_for': fwd, 'server_ip': SERVER_IP,
                'type': 'local' if local else 'remote'})
